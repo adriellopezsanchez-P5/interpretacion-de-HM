@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAEMéx - Interpretación de Resultados Vocacionales</title>
+    <!-- Tailwind CSS CDN para estilos ultra modernos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Paleta institucional UAEMéx */
+        :root {
+            --uaem-green: #1F4E3D;
+            --uaem-gold: #C8A145;
+            --uaem-light: #F8FAFC;
+        }
+
+        body {
+            background-color: var(--uaem-light);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Optimizaciones estrictas para impresión en PDF/Físico */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+            }
+            /* Hacer que el contenedor principal de impresión use todo el ancho */
+            .print-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                display: block !important;
+            }
+            .print-card {
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+                margin-bottom: 1.5rem !important;
+                padding: 1.5rem !important;
+                border-radius: 0.75rem !important;
+                background: white !important;
+            }
+            /* Forzar visualización de elementos de resumen de puntajes en la impresión */
+            .print-summary-scores {
+                display: block !important;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            input, select, textarea {
+                background: transparent !important;
+                border: none !important;
+                padding: 0 !important;
+                font-weight: bold !important;
+            }
+        }
+
+        /* Ocultar resumen de puntajes de impresión en la pantalla normal */
+        .print-summary-scores {
+            display: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- Encabezado Institucional -->
+    <header class="bg-[#1F4E3D] text-white py-5 px-4 shadow-md border-b-4 border-[#C8A145] no-print">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start gap-2">
+                    <span class="font-black text-[#C8A145] tracking-wider text-lg">UAEMéx</span>
+                    <span class="text-slate-300">|</span>
+                    <span class="text-xs uppercase tracking-widest font-semibold text-slate-200">Depto. de Orientación Educativa</span>
+                </div>
+                <h1 class="text-xl md:text-2xl font-bold tracking-tight mt-1">Interpretación Vocacional (Paso 2)</h1>
+                <p class="text-slate-300 text-xs mt-0.5">Mapeo de opciones universitarias oficiales basadas en el modelo de Herrera y Montes</p>
+            </div>
+            <div class="bg-[#15382c] px-4 py-1.5 rounded-lg border border-[#C8A145]/30 text-center">
+                <span class="text-[10px] uppercase text-slate-400 block tracking-wider">Plantel Dr. Ángel Ma. Garibay K.</span>
+                <span class="text-xs font-bold text-white">Análisis de Resultados</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6">
+        
+        <!-- PANTALLA 1: CARÁTULA DE IDENTIFICACIÓN -->
+        <section id="screen-identification" class="max-w-2xl mx-auto my-6 bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-8 transition-all duration-300">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-[#1F4E3D]/10 text-[#1F4E3D] rounded-full flex items-center justify-center mx-auto mb-3 border border-[#1F4E3D]/20">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <h2 class="text-2xl font-black text-slate-800">Ficha de Identificación</h2>
+                <p class="text-xs text-slate-500 mt-1">Por favor, registra tus datos de identificación para vincularlos con tu reporte oficial final.</p>
+            </div>
+
+            <form id="form-id" onsubmit="startInterpretation(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nombre Completo del Alumno</label>
+                    <input type="text" id="student-name" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1F4E3D] focus:border-[#1F4E3D] transition outline-none text-sm font-medium" placeholder="Ej. Ana Karen Martínez G.">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Grupo</label>
+                        <input type="text" id="student-group" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1F4E3D] focus:border-[#1F4E3D] transition outline-none text-sm font-medium" placeholder="Ej. 604">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Docente / Orientador(a)</label>
+                        <input type="text" id="student-teacher" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1F4E3D] focus:border-[#1F4E3D] transition outline-none text-sm font-medium" placeholder="Nombre completo">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Edad</label>
+                        <input type="number" id="student-age" min="15" max="25" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1F4E3D] focus:border-[#1F4E3D] transition outline-none text-sm font-medium" placeholder="Ej. 17">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Sexo</label>
+                        <select id="student-sex" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-[#1F4E3D] focus:border-[#1F4E3D] transition outline-none text-sm font-medium bg-white">
+                            <option value="">Selecciona...</option>
+                            <option value="Femenino">Femenino</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Otro">Otro / Prefiero no decir</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full mt-4 bg-[#1F4E3D] hover:bg-[#15382c] text-white font-bold py-3 px-6 rounded-xl shadow-md transition transform active:scale-95 flex items-center justify-center gap-2">
+                    <span>Acceder al Panel de Captura</span>
+                    <svg class="w-5 h-5 text-[#C8A145]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </form>
+        </section>
+
+        <!-- PANTALLA 2: DASHBOARD INTERACTIVO DE CAPTURA Y RESULTADOS EN TIEMPO REAL -->
+        <section id="screen-dashboard" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- PANEL DE CAPTURA (LADO IZQUIERDO) - Oculto al imprimir -->
+            <div class="no-print lg:col-span-5 space-y-5">
+                
+                <!-- Tarjeta del Perfil -->
+                <div class="bg-white p-4 rounded-xl shadow-md border border-slate-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-slate-400 font-semibold uppercase">Estudiante Activo</p>
+                        <h3 id="dash-student-name" class="font-bold text-[#1F4E3D]">--</h3>
+                        <p class="text-[11px] text-slate-500">Grupo: <span id="dash-student-group">--</span> • Docente: <span id="dash-student-teacher">--</span></p>
+                    </div>
+                    <button onclick="editIdentification()" class="text-xs text-[#C8A145] hover:underline font-bold focus:outline-none">
+                        Editar Ficha
+                    </button>
+                </div>
+
+                <!-- Bloque de Ingreso de Datos Vocacionales (Directo y Sin Sliders) -->
+                <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-5 space-y-5">
+                    <div>
+                        <h3 class="font-black text-lg text-slate-800">Captura de Resultados</h3>
+                        <p class="text-xs text-slate-500 mt-1">Escribe directamente los puntajes finales (de 0% a 100%) obtenidos en el Paso 1 para cada categoría de Intereses y de Aptitudes.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Columna de Intereses -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-black text-[#1F4E3D] border-b pb-1.5 uppercase tracking-wider flex items-center gap-1">
+                                <span class="w-1.5 h-3 bg-[#1F4E3D] rounded-full"></span>
+                                Intereses (Gráfica 1)
+                            </h4>
+                            <div id="container-int-inputs" class="space-y-2">
+                                <!-- Generados Dinámicamente para teclear -->
+                            </div>
+                        </div>
+
+                        <!-- Columna de Aptitudes -->
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-black text-[#C8A145] border-b pb-1.5 uppercase tracking-wider flex items-center gap-1">
+                                <span class="w-1.5 h-3 bg-[#C8A145] rounded-full"></span>
+                                Aptitudes (Gráfica 2)
+                            </h4>
+                            <div id="container-apt-inputs" class="space-y-2">
+                                <!-- Generados Dinámicamente para teclear -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Panel de Desempates y Alertas Vocacionales -->
+                <div id="card-tie-breaker" class="bg-amber-50 rounded-2xl border border-amber-200 p-5 space-y-4 hidden">
+                    <div class="flex items-start gap-3">
+                        <div class="p-2 bg-amber-100 text-amber-800 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-amber-900 text-sm">Ajuste de Empates Detectados</h4>
+                            <p class="text-[11px] text-amber-700 mt-0.5">Existen valores máximos idénticos. Selecciona con precisión cuáles deseas priorizar en tu reporte oficial.</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-2">
+                        <!-- Desempate de Intereses -->
+                        <div id="tie-int-section" class="hidden">
+                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1.5">Elige exactamente 2 Intereses Principales:</label>
+                            <div id="tie-int-options" class="grid grid-cols-2 gap-2"></div>
+                        </div>
+
+                        <!-- Desempate de Aptitudes -->
+                        <div id="tie-apt-section" class="hidden">
+                            <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1.5">Elige la Aptitud Principal Predominante:</label>
+                            <div id="tie-apt-options" class="grid grid-cols-2 gap-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón de descarga de PDF para usar en mobile / desktop -->
+                <div class="pt-2">
+                    <button onclick="window.print()" class="w-full bg-[#1F4E3D] hover:bg-[#15382c] text-white font-extrabold py-3.5 px-6 rounded-xl shadow-md transition transform active:scale-95 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5 text-[#C8A145]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span>Imprimir / Exportar Reporte PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- REPORTE DE INTERPRETACIÓN OFICIAL (LADO DERECHO / ANCHO COMPLETO EN IMPRESIÓN) -->
+            <div class="lg:col-span-7 space-y-6 print-container">
+                
+                <!-- Encabezado Físico del Reporte Vocacional -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-6 print-card">
+                    <div class="flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-slate-100 pb-5">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-widest font-black text-[#C8A145]">UAEMéx • Dirección de Estudios Profesionales</span>
+                            <h2 class="text-xl md:text-2xl font-black text-[#1F4E3D] mt-0.5">Reporte de Interpretación Vocacional</h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Análisis Computado del Perfil de Herrera y Montes</p>
+                        </div>
+                        <div class="text-right sm:text-right text-xs text-slate-500 font-mono space-y-0.5">
+                            <div><strong>Ciclo:</strong> 2026-2</div>
+                            <div><strong>Plantel:</strong> "Dr. Ángel Ma. Garibay K"</div>
+                        </div>
+                    </div>
+
+                    <!-- Bloque de datos del Alumno -->
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mt-5 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200/50">
+                        <div>
+                            <span class="block text-slate-400 font-bold uppercase text-[9px]">Estudiante</span>
+                            <strong id="rep-name" class="text-slate-800">--</strong>
+                        </div>
+                        <div>
+                            <span class="block text-slate-400 font-bold uppercase text-[9px]">Grupo</span>
+                            <strong id="rep-group" class="text-slate-800">--</strong>
+                        </div>
+                        <div>
+                            <span class="block text-slate-400 font-bold uppercase text-[9px]">Orientador</span>
+                            <strong id="rep-teacher" class="text-slate-800">--</strong>
+                        </div>
+                        <div>
+                            <span class="block text-slate-400 font-bold uppercase text-[9px]">Edad</span>
+                            <strong id="rep-age" class="text-slate-800">--</strong>
+                        </div>
+                        <div>
+                            <span class="block text-slate-400 font-bold uppercase text-[9px]">Sexo</span>
+                            <strong id="rep-sex" class="text-slate-800">--</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NOTA DE ORIENTACIÓN Y GUÍA VOCACIONAL (REQUERIDA) -->
+                <div class="bg-amber-50 rounded-2xl border border-amber-200 p-5 space-y-2 print-card">
+                    <h4 class="font-extrabold text-amber-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                        Nota Importante de Orientación Educativa
+                    </h4>
+                    <p class="text-[11px] text-amber-800 leading-relaxed font-medium">
+                        Esta interpretación constituye un indicador psicométrico de referencia basado en el modelo de Herrera y Montes. No debe tomarse como un dictamen absoluto ni restrictivo. La elección profesional final depende enteramente de la reflexión, intereses personales y autonomía del alumno; este reporte sirve exclusivamente como una guía de acompañamiento en su proceso formativo.
+                    </p>
+                </div>
+
+                <!-- TABLA RESUMEN DE PUNTAJES CAPTURADOS (Visible solo en impresión para respaldar los resultados del Paso 1) -->
+                <div class="print-summary-scores bg-white rounded-2xl shadow-md border border-slate-200 p-5 print-card">
+                    <h3 class="text-xs font-black text-[#1F4E3D] uppercase tracking-wider mb-3 flex items-center gap-1.5 border-b pb-2">
+                        <span class="w-1.5 h-3.5 bg-[#1F4E3D] rounded-full"></span> 
+                        Resumen de Resultados del Paso 1 (Puntajes Capturados)
+                    </h3>
+                    <div class="grid grid-cols-2 gap-6 text-xs">
+                        <!-- Tabla Intereses en Impresión -->
+                        <div>
+                            <h4 class="font-bold text-slate-700 mb-1">Puntajes de Intereses</h4>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b text-[10px] text-slate-400">
+                                        <th class="py-1">Área / Categoría</th>
+                                        <th class="py-1 text-right">Puntaje (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="print-int-table-body">
+                                    <!-- Inyectado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Tabla Aptitudes en Impresión -->
+                        <div>
+                            <h4 class="font-bold text-slate-700 mb-1">Puntajes de Aptitudes</h4>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b text-[10px] text-slate-400">
+                                        <th class="py-1">Área / Categoría</th>
+                                        <th class="py-1 text-right">Puntaje (%)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="print-apt-table-body">
+                                    <!-- Inyectado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagnóstico de Áreas Dominantes -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    
+                    <!-- Intereses más altos -->
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-5 print-card">
+                        <h3 class="text-xs font-black text-[#1F4E3D] uppercase tracking-wider mb-3 flex items-center gap-1.5 border-b pb-2">
+                            <span class="w-1.5 h-3.5 bg-[#1F4E3D] rounded-full"></span> 
+                            Intereses Predominantes
+                        </h3>
+                        <div id="rep-list-interests" class="space-y-3">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Aptitud más alta -->
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-5 print-card">
+                        <h3 class="text-xs font-black text-[#C8A145] uppercase tracking-wider mb-3 flex items-center gap-1.5 border-b pb-2">
+                            <span class="w-1.5 h-3.5 bg-[#C8A145] rounded-full"></span> 
+                            Aptitud Dominante
+                        </h3>
+                        <div id="rep-list-aptitude" class="space-y-3">
+                            <!-- Inyectado dinámicamente -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- OPCIONES EDUCATIVAS DEL CRUCE DE INTERESES (100% AJUSTADAS A LA TABLA DE COMBINACIONES) -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-6 print-card page-break">
+                    <div class="bg-gradient-to-r from-[#1F4E3D] to-[#123025] text-white p-4.5 rounded-xl mb-4 border-l-4 border-[#C8A145]">
+                        <span class="text-[9px] uppercase tracking-widest font-black text-[#C8A145]">Cruce Oficial de Intereses (Top 2)</span>
+                        <h3 class="text-base font-bold mt-0.5 flex flex-wrap items-center gap-2">
+                            Opciones Educativas por Combinación de Intereses
+                            <span id="rep-cruce-title" class="text-xs text-slate-200 bg-[#123025] px-2.5 py-1 rounded-lg border border-slate-700 font-mono">--</span>
+                        </h3>
+                    </div>
+
+                    <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                        A continuación se enlistan las opciones educativas oficiales que corresponden exactamente a la combinación de tus dos intereses más altos según la <strong>Tabla de Combinaciones de Intereses</strong> de la institución:
+                    </p>
+
+                    <div id="cruce-intereses-content" class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <!-- Inyectado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- OPCIONES EDUCATIVAS POR APTITUD DOMINANTE -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-6 print-card page-break">
+                    <div class="bg-slate-50 border-l-4 border-[#C8A145] p-4.5 rounded-xl mb-4">
+                        <span class="text-[9px] uppercase tracking-widest font-black text-[#C8A145]">Aptitud Determinante</span>
+                        <h3 class="text-sm font-black text-[#1F4E3D] mt-0.5 flex flex-wrap items-center gap-2">
+                            Opciones Educativas por Aptitud Principal:
+                            <span id="rep-apt-title" class="text-xs text-[#C8A145] bg-[#1F4E3D] px-2.5 py-1 rounded-lg font-mono">--</span>
+                        </h3>
+                    </div>
+
+                    <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                        La siguiente lista representa las carreras universitarias afines que exigen un alto dominio en tu aptitud principal detectada, de acuerdo con la <strong>Tabla de Aptitudes con Opciones Educativas</strong> institucional:
+                    </p>
+
+                    <div id="cruce-aptitudes-content" class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <!-- Inyectado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Espacio de Firmas Formales para el Reporte -->
+                <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-6 print-card pt-14">
+                    <div class="grid grid-cols-2 gap-8 text-center text-xs">
+                        <div class="space-y-2">
+                            <div class="border-b border-slate-300 h-10 w-44 mx-auto"></div>
+                            <p class="font-extrabold text-slate-700" id="sig-student-name">Firma del Alumno</p>
+                            <p class="text-[10px] text-slate-400">Validación de Resultados</p>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="border-b border-slate-300 h-10 w-44 mx-auto"></div>
+                            <p class="font-extrabold text-slate-700" id="sig-teacher-name">Firma del Orientador(a)</p>
+                            <p class="text-[10px] text-slate-400">Plantel "Dr. Ángel Ma. Garibay K."</p>
+                        </div>
+                    </div>
+                    <div class="text-center text-[9px] text-slate-400 mt-12 border-t pt-4 leading-relaxed">
+                        Este reporte ha sido generado electrónicamente de acuerdo con las directrices psicométricas y educativas autorizadas por el Departamento de Orientación Educativa del plantel de la UAEMéx.
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Pie de Página Institucional -->
+    <footer class="no-print bg-slate-900 text-slate-500 text-[11px] py-4 text-center border-t border-slate-800 mt-10">
+        <p>© 2026 Universidad Autónoma del Estado de México. Todos los Derechos Reservados.</p>
+        <p class="text-slate-600 mt-0.5">Dirección de Orientación Educativa • Herramienta de Interpretación del Paso 2</p>
+    </footer>
+
+    <!-- LÓGICA DE PROGRAMACIÓN E INTERPRETACIÓN -->
+    <script>
+        // Mapeo Homologado de Áreas (Herrera y Montes)
+        const INTERESTS_METADATA = {
+            "SS": { num: 1, name: "Servicio Social", desc: "Empatía, búsqueda activa del bienestar común y desarrollo social." },
+            "EP": { num: 2, name: "Ejecutivo Persuasivo", desc: "Liderazgo, dirección de equipos, argumentación y gestión de proyectos." },
+            "V":  { num: 3, name: "Verbal", desc: "Habilidades lingüísticas, comunicación asertiva y análisis literario." },
+            "AP": { num: 4, name: "Artístico Plástica", desc: "Sensibilidad estética, dibujo, modelado y composición espacial." },
+            "Ms": { num: 5, name: "Musical", desc: "Sensibilidad auditiva, compresión rítmica y ejecución sonora." },
+            "Og": { num: 6, name: "Organización", desc: "Sistematización de datos, control administrativo y planeación." },
+            "Ct": { num: 7, name: "Científica", desc: "Pensamiento lógico, investigación, experimentación y análisis empírico." },
+            "Cl": { num: 8, name: "Cálculo", desc: "Atracción por operaciones matemáticas, lógica cuántica y estadística." },
+            "MC": { num: 9, name: "Mecánico Constructiva", desc: "Armado, diseño técnico, robótica e interacción material." },
+            "AL": { num: 10, name: "Aire Libre", desc: "Actividades de campo, medicina forestal o interacción ecológica exterior." }
+        };
+
+        const APTITUDE_METADATA = {
+            "SS": { num: 1, name: "Servicio Social", desc: "Capacidad para comprender y cooperar con el bienestar comunitario." },
+            "EP": { num: 2, name: "Ejecutivo Persuadora", desc: "Habilidad para dirigir, coordinar esfuerzos y convencer asertivamente." },
+            "V":  { num: 3, name: "Verbal", desc: "Destreza en el uso de las palabras para transmitir ideas y debatir." },
+            "AP": { num: 4, name: "Artístico Plástica", desc: "Habilidad en la apreciación de formas y destreza en dibujo o diseño manual." },
+            "Mu": { num: 5, name: "Musical", desc: "Facilidad de discriminación tonal, sentido de afinación y ritmo musical." },
+            "Og": { num: 6, name: "Organización", desc: "Habilidad para clasificar, archivar, ordenar sistemas y metodologías." },
+            "Ct": { num: 7, name: "Científica", desc: "Capacidad para razonar científicamente sobre leyes físicas o biológicas." },
+            "Cl": { num: 8, name: "Cálculo", desc: "Facilidad para operar con velocidad mental fórmulas matemáticas y numéricas." },
+            "MC": { num: 9, name: "Mecánico Constructiva", desc: "Capacidad para comprender el engranaje de maquinarias e infraestructuras." },
+            "DM": { num: 10, name: "Destreza Manual", desc: "Precisión psicomotora en dedos y manos para ensambles, artes o cirugías." }
+        };
+
+        // BASE DE DATOS DE COMBINACIONES DE INTERESES (100% AJUSTADA A LOS ARCHIVOS ORIGINALES)
+        const COMBINACIONES_INTERESES = {
+            "1-2": "Ciencias Políticas y Administración Pública, Relaciones Económicas Internacionales, Comunicación, Sociología, Derecho, Trabajo Social, Educación, Enseñanza del Inglés, Psicología, Enfermería, Odontología, Turismo, Administración y Promoción de la Obra Urbana, Geoinformática, Derecho Internacional, Nutrición, Terapia Física, Geología Ambiental y Recursos Hídricos, Derecho Internacional.",
+            "1-3": "Derecho, Ciencias Políticas y Administración Pública, Comunicación, Relaciones Económicas Internacionales, Sociología, Letras Latinoamericanas, Artes Teatrales, Lenguas, Arte Digital, Diseño Gráfico, Ciencias de la Información Documental, Enseñanza del Inglés, Psicología, Educación, Trabajo Social, Enfermería, Derecho Internacional.",
+            "1-4": "Arquitectura, Diseño Industrial, Diseño Gráfico, Artes Plásticas, Arte Digital, Planeación Territorial, Educación, Psicología, Trabajo Social, Enfermería, Odontología, Medicina.",
+            "1-5": "Artes Teatrales, Educación, Música, Pedagogía, Terapia Física, Terapia Ocupacional.",
+            "1-6": "Administración, Contaduría, Informática Administrativa, Economía, Actuaría, Derecho, Trabajo Social, Enfermería, Psicología, Ciencias Políticas y Administración Pública, Ciencias de la Información Documental, Logística, Turismo.",
+            "1-7": "Medicina, Odontología, Psicología, Enfermería, Nutrición, Terapia Física, Química Farmacéutica Bióloga, Bioingeniería Médica, Biología, Ciencias Ambientales, Geología Ambiental y Recursos Hídricos, Arqueología.",
+            "1-8": "Economía, Actuaría, Contaduría, Administración, Ingeniería Civil, Ingeniería en Computación, Arquitectura, Ciencias Agrícolas, Ingeniería en Sistemas Energéticos Sustentable.",
+            "1-9": "Ingeniería Civil, Ingeniería Mecánica, Ingeniería Electrónica, Arquitectura, Diseño Industrial, Terapia Física, Terapia Ocupacional, Bioingeniería Médica.",
+            "1-10": "Ciencias Agrícolas (en general), Sociología, Trabajo Social, Medicina Veterinaria y Zootecnia, Biología, Arquitectura, Ciencias Ambientales, Ingeniería en Sistemas Energéticos Sustentable, Lenguas.",
+            
+            "2-3": "Relaciones Económicas Internacionales, Derecho, Letras Latinoamericanas, Artes Teatrales, Enseñanza del Inglés, Comunicación, Negocios Internacionales Bilingües, Comercio Internacional, Derecho Internacional.",
+            "2-4": "Diseño Gráfico, Diseño Industrial, Planeación Territorial, Artes Teatrales, Ingeniería en Mecatrónica.",
+            "2-5": "Educación musical, Composición, Canto, Piano, Instrumentista.",
+            "2-6": "Economía, Actuaria, Administración, Informática Administrativa, Ciencias Políticas y Administración Pública, Relaciones Económicas Internacionales, Contaduría, Gastronomía, Turismo, Administración y Promoción de la Obra Urbana, Geoinformática, Logística, Terapia Ocupacional, Planeación Territorial, Comercio Internacional, Educación Física y Deporte.",
+            "2-7": "Medicina, Odontología, Psicología, Ciencias Ambientales, Química Farmacéutica Bióloga, Bioingeniería Médica, Biología, Medicina Veterinaria y Zootecnia.",
+            "2-8": "Economía, Actuaría, Administración, Ingeniería Civil, Ingeniería en Computación, Mercadotecnia, Comercio Internacional.",
+            "2-9": "Ingeniería Civil, Ingeniería Mecánica, Ingeniería Industrial, Ingeniería en Plásticos, Ingeniería en Producción Industrial, Arquitectura, Diseño Industrial.",
+            "2-10": "Ciencias Agrícolas (en general), Trabajo Social, Medico Veterinario Zootecnista, Ingeniería Civil, Arquitectura, Ciencias Ambientales, Ingeniería en Sistemas Energéticos Sustentable.",
+            
+            "3-4": "Diseño Gráfico, Diseño Industrial, Arte Digital, Artes Plásticas, Arquitectura, Ciencias de la Información Documental, Letras Latinoamericanas.",
+            "3-5": "Artes Teatrales, Música, Letras Latinoamericanas, Lenguas.",
+            "3-6": "Administración, Contaduría, Informática Administrativa, Ciencias de la Información Documental, Ciencias Políticas y Administración Pública, Relaciones Económicas Internacionales, Comercio Internacional, Lenguas.",
+            "3-7": "Psicología, Derecho, Sociología, Ciencias Políticas y Administración Pública, Ciencias de la Información Documental, Arqueología, Antropología Social, Historia.",
+            "3-8": "Economía, Actuaría, Contaduría, Informática Administrativa, Geoinformática.",
+            "3-9": "Diseño Industrial, Ingeniería en Computación, Ingeniería en Software, Arquitectura, Diseño Gráfico.",
+            "3-10": "Geografía, Turismo, Lenguas, Ciencias Ambientales, Arqueología, Antropología Social, Biología, Medicina Veterinaria y Zootecnia.",
+
+            "4-5": "Artes Teatrales, Música, Arte Digital, Artes Plásticas.",
+            "4-6": "Diseño Gráfico, Diseño Industrial, Planeación Territorial, Arquitectura, Administración, Mercadotecnia.",
+            "4-7": "Arquitectura, Diseño Industrial, Diseño Gráfico, Arte Digital, Artes Plásticas, Bioingeniería Médica, Odontología, Arqueología.",
+            "4-8": "Arquitectura, Diseño Industrial, Ingeniería Civil, Diseño Gráfico, Arte Digital.",
+            "4-9": "Diseño Industrial, Arquitectura, Ingeniería Civil, Ingeniería Mecánica, Ingeniería en Electrónica, Diseño Gráfico, Arte Digital, Artes Plásticas, Ingeniería en Mecatrónica, Ingeniería en Plásticos.",
+            "4-10": "Arquitectura, Artes Plásticas.",
+
+            "5-6": "Administración de empresas turísticas, Gastronomía, Música, Danza, Teatro.",
+            "5-7": "Música, Física, Bioacústica, Antropología Social, Historia, Artes Teatrales.",
+            "5-8": "Música, Matemáticas, Física, Ingeniería en Sistemas y Comunicaciones, Ingeniería en Electrónica.",
+            "5-9": "Música (construcción de instrumentos / luthería), Ingeniería Mecánica, Ingeniería en Electrónica, Arte Digital, Diseño Industrial.",
+            "5-10": "Música, Biología (bioacústica), Turismo, Educación Física y Deporte.",
+
+            "6-7": "Informática Administrativa, Geoinformática, Ciencias de la Información Documental, Química, Biotecnología, Logística, Ciencias Ambientales.",
+            "6-8": "Contaduría, Administración, Economía, Actuaría, Informática Administrativa, Geoinformática, Logística, Ingeniería Industrial.",
+            "6-9": "Ingeniería Industrial, Ingeniería en Computación, Ingeniería en Software, Informática Administrativa, Logística, Ingeniería en Producción Industrial.",
+            "6-10": "Ciencias Agrícolas (en general), Geografía, Biología, Medicina Veterinaria y Zootecnia, Ciencias Ambientales, Ingeniería en Transporte, Ingeniería en Sistemas Energéticos Sustentable.",
+
+            "7-8": "Física, Matemáticas, Química, Biotecnología, Ingeniería Química, Bioingeniería Médica, Ingeniería en Sistemas Energéticos Sustentable, Bioquímica, Actuaría.",
+            "7-9": "Bioingeniería Médica, Ingeniería Mecatrónica, Ingeniería Civil, Ingeniería Mecánica, Ingeniería Electrónica, Ingeniería Química, Química, Química Farmacéutica Bióloga.",
+            "7-10": "Ciencias Agrícolas (en general), Biología, Medicina Veterinaria y Zootecnia, Geografía, Ciencias Ambientales, Ingeniería en Sistemas Energéticos Sustentable.",
+
+            "8-9": "Ingeniería Civil, Ingeniería Mecánica, Ingeniería Mecatrónica, Ingeniería Electrónica, Ingeniería en Computación, Ingeniería en Software, Ingeniería Química, Ingeniería en Plásticos, Ingeniería en Producción Industrial, Física, Matemáticas.",
+            "8-10": "Ciencias Agrícolas (en general), Arquitectura, Ingeniería Civil, Ingeniería Mecánica, Ingeniería en Electrónica, Ingeniería en Transporte, Ingeniería Sistemas y Comunicaciones.",
+
+            "9-10": "Ingeniería Civil, Ingeniería Mecánica, Ingeniería en Electrónica, Ingeniería en Transporte, Ingeniería Sistemas y Comunicaciones, Ingeniería en Sistemas Inteligentes, Ingeniería en Producción Industrial."
+        };
+
+        // BASE DE DATOS DE APTITUDES (100% AJUSTADA A LOS ARCHIVOS ORIGINALES)
+        const OPCIONES_APTITUDES = {
+            "SS": "Sociología, Trabajo Social, Derecho, Enfermería, Psicología, Educación. Medicina, Odontología, Ciencias Políticas y Administración Pública, Economía, Relaciones Económicas Internacionales. Ciencias de la Información Documental, Ciencias Agrícolas, Planeación Territorial, Geografía, Lenguas, Comunicación, Educación, Enseñanza del Inglés, Turismo, Administración y Promoción de la Obra Urbana, Nutrición, Terapia Física, Geología Ambiental y Recursos Hídricos, Derecho Internacional, Ingeniería en Sistemas Energéticos Sustentable.",
+            "EP": "Administración, Ciencias Políticas y Administración Pública, Derecho, Economía. Ingeniería Industrial, Psicología, Medicina, Relaciones Económicas Internacionales, Comunicación, Educación, Artes Teatrales, Ciencias Ambientales, Ingeniería en Sistemas Energéticos Sustentable Lenguas, Actuaria, Informática Administrativa, Contaduría, Gastronomía, Turismo, Administración y Promoción de la Obra Urbana, Geoinformática, Logística, Terapia Ocupacional, Planeación Territorial, Comercio Internacional, Educación Física y Deporte. Negocios Internacionales Bilingües, Derecho Internacional.",
+            "V": "Derecho, Ciencias políticas y Administración Pública, Comunicación, Relaciones Económicas Internacionales, Sociología, Letras Latinoamericanas, Artes Teatrales, Lenguas, Arte Digital, Diseño Gráfico, Diseño Industrial, Ciencias de la Información Documental, Enseñanza del Inglés, Psicología, Educación, Filosofía, Historia, Antropología Social, Arqueología, Turismo, Gastronomía, Negocios Internacionales Bilingües, Comercio Internacional, Derecho Internacional.",
+            "AP": "Diseño Gráfico, Diseño Industrial, Arquitectura, Artes Plásticas, Arte Digital, Comunicación, Letras Latinoamericanas, Historia, Antropología Social, Arqueología, Filosofía, Odontología, Terapia Física, Terapia Ocupacional, Bioingeniería Médica, planeación Territorial, Ingeniería Civil.",
+            "Mu": "Artes Teatrales, Música, Arte Digital, Diseño de Modas, Terapia Ocupacional, Ciencias de la Educación, Lenguas, Letras Latinoamericanas.",
+            "Og": "Administración, Contaduría, Informática Administrativa, Economía, Actuaria, Ciencias Políticas y Administración Pública, Ciencias de la Información Documental, Relaciones Económicas Internacionales, Gastronomía, Turismo, Administración y Promoción de la Obra Urbana, Geoinformática, Logística, Derecho, Ingeniería Industrial, Ingeniería en Computación, Ingeniería en Software, Ingeniería en Sistemas Inteligentes, Ingeniería en Transporte, Planeación Territorial, Comercio Internacional, Negocios Internacionales Bilingües.",
+            "Ct": "Medicina, Química Farmacéutica Bióloga, Biología, Física, Química, Bioingeniería Médica, Medicina Veterinaria y Zootecnia, Geografía, Psicología, Odontología, Enfermería, Nutrición, Gerontología, Geología Ambiental y Recursos Hídricos, Biotecnología, Arqueología, Ciencias Ambientales, Ingeniería en Sistemas Energéticos Sustentable, Planeación Territorial, Diseño Industrial, Actuaria, Ingeniería Mecánica, Ingeniería Electrónica, Ingeniería Química, Ingeniería Civil, Ingeniería Sistemas y Comunicaciones, Ingeniería en Sistemas Inteligentes, Ingeniería en Plásticos, Letras Latinoamericanas.",
+            "Cl": "Matemáticas, Ingeniería en Computación, Ingeniería Civil, Ingeniería Mecánica, Economía, Física, Ingeniería Industrial, Ingeniería Química, Ingeniería Mecatrónica, Actuaría, Química, Ingeniería en Sistemas Energéticos Sustentable, Arquitectura, Diseño Industrial, Ingeniería Química, Ingeniería en Electrónica, Ingeniería en Sistemas y Comunicaciones, Ingeniería en Sistemas Inteligentes, Ingeniería en Producción Industrial, Ciencias Agrícolas (en general).",
+            "MC": "Ingeniería en Computación, Ingeniería en Electrónica, Ingeniería Civil, Ingeniería Mecánica, Química, Ingeniería Mecatrónica, Arquitectura, Diseño Gráfico, Ingeniería en Plásticos, Ingeniería en Producción Industrial, Arquitectura, Diseño Industrial, Ingeniería en Software, Ingeniería en Producción Industrial, Física, Ingeniería Química, Ingeniería en Electrónica, Ingeniería en Sistemas y Comunicaciones, Ingeniería en Sistemas Inteligentes.",
+            "DM": "Odontología, Ingeniería en Computación, Ingeniería en Electrónica, Ingeniería Civil, Ingeniería Mecánica, Química, Ingeniería en Sistemas y Comunicaciones, Ingeniería en Mecatrónica, Arquitectura, Terapia Física, Médico Cirujano, Bioingeniería Médica, Química Farmacéutica Bióloga, planeación Territorial, Artes Plásticas, Arte Digital, Diseño Gráfico, Ingeniería en Producción Industrial, Ingeniería en Software."
+        };
+
+        // Estado local de la aplicación
+        let studentData = {};
+        
+        // Puntuaciones
+        let scoresInt = {};
+        let scoresApt = {};
+
+        // Selecciones finales para desempates manuales
+        let selectedIntOverrides = [];
+        let selectedAptOverride = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initInputs();
+        });
+
+        // Inicializar inputs de escritura directa
+        function initInputs() {
+            const containerInt = document.getElementById('container-int-inputs');
+            const containerApt = document.getElementById('container-apt-inputs');
+
+            containerInt.innerHTML = '';
+            containerApt.innerHTML = '';
+
+            // Intereses
+            Object.keys(INTERESTS_METADATA).forEach(key => {
+                scoresInt[key] = 0; // Inicializar en vacío/0
+                const item = INTERESTS_METADATA[key];
+                containerInt.appendChild(createDirectInputRow('int', key, item.name, '#1F4E3D'));
+            });
+
+            // Aptitudes
+            Object.keys(APTITUDE_METADATA).forEach(key => {
+                scoresApt[key] = 0; // Inicializar en vacío/0
+                const item = APTITUDE_METADATA[key];
+                containerApt.appendChild(createDirectInputRow('apt', key, item.name, '#C8A145'));
+            });
+        }
+
+        function createDirectInputRow(prefix, key, name, color) {
+            const div = document.createElement('div');
+            div.className = "flex items-center justify-between p-2 bg-slate-50 border border-slate-200 rounded-lg shadow-xs hover:border-slate-300 transition";
+            div.innerHTML = `
+                <span class="text-[11px] font-bold text-slate-700 leading-tight flex-1 pr-1">
+                    ${name} <span class="text-slate-400 font-mono text-[10px] block md:inline">(${key})</span>
+                </span>
+                <div class="flex items-center gap-1 shrink-0">
+                    <input type="number" id="num-${prefix}-${key}" min="0" max="100" placeholder="0"
+                        oninput="saveScoreAndProcess('${prefix}', '${key}', this.value)"
+                        class="w-14 text-center font-bold text-xs p-1.5 border border-slate-300 rounded-lg bg-white text-slate-800 focus:ring-2 focus:ring-[#1F4E3D] focus:border-[#1F4E3D] outline-none">
+                    <span class="text-slate-400 font-extrabold text-[11px]">%</span>
+                </div>
+            `;
+            return div;
+        }
+
+        function saveScoreAndProcess(prefix, key, val) {
+            let num = parseInt(val);
+            if(isNaN(num)) num = 0;
+            if(num > 100) {
+                num = 100;
+                document.getElementById(`num-${prefix}-${key}`).value = 100;
+            }
+            if(num < 0) {
+                num = 0;
+                document.getElementById(`num-${prefix}-${key}`).value = 0;
+            }
+
+            if (prefix === 'int') {
+                scoresInt[key] = num;
+            } else {
+                scoresApt[key] = num;
+            }
+            calculateInterpretation();
+        }
+
+        // Comienza flujo desde carátula de identificación
+        function startInterpretation(e) {
+            e.preventDefault();
+            studentData = {
+                name: document.getElementById('student-name').value,
+                group: document.getElementById('student-group').value,
+                teacher: document.getElementById('student-teacher').value,
+                age: document.getElementById('student-age').value,
+                sex: document.getElementById('student-sex').value
+            };
+
+            // Rellenar Ficha en Reporte e Interfaz de Captura
+            document.getElementById('dash-student-name').innerText = studentData.name;
+            document.getElementById('dash-student-group').innerText = studentData.group;
+            document.getElementById('dash-student-teacher').innerText = studentData.teacher;
+
+            document.getElementById('rep-name').innerText = studentData.name;
+            document.getElementById('rep-group').innerText = studentData.group;
+            document.getElementById('rep-teacher').innerText = studentData.teacher;
+            document.getElementById('rep-age').innerText = studentData.age + " años";
+            document.getElementById('rep-sex').innerText = studentData.sex;
+
+            document.getElementById('sig-student-name').innerText = studentData.name;
+            document.getElementById('sig-teacher-name').innerText = "Orientador(a): " + studentData.teacher;
+
+            document.getElementById('screen-identification').classList.add('hidden');
+            document.getElementById('screen-dashboard').classList.remove('hidden');
+
+            calculateInterpretation();
+        }
+
+        // Regresar a carátula
+        function editIdentification() {
+            document.getElementById('screen-identification').classList.remove('hidden');
+            document.getElementById('screen-dashboard').classList.add('hidden');
+        }
+
+        // LÓGICA DE ALGORITMO Y CRUCE DE TABLAS
+        function calculateInterpretation() {
+            // 1. Obtener ordenamiento de Intereses
+            const intArr = Object.keys(scoresInt).map(k => ({ key: k, val: scoresInt[k] }));
+            intArr.sort((a,b) => b.val - a.val);
+
+            // 2. Obtener ordenamiento de Aptitudes
+            const aptArr = Object.keys(scoresApt).map(k => ({ key: k, val: scoresApt[k] }));
+            aptArr.sort((a,b) => b.val - a.val);
+
+            // COMPROBACIONES DE EMPATE EN INTERESES (Top 2 en conflicto)
+            let intTie = false;
+            let possibleIntTies = [];
+            const top2IntScore = intArr[1].val;
+
+            // Si hay empate donde el tercer interés empata con el segundo puntaje más alto
+            if (top2IntScore > 0 && intArr[2].val === top2IntScore) {
+                intTie = true;
+                possibleIntTies = intArr.filter(i => i.val >= top2IntScore);
+            }
+
+            // COMPROBACIONES DE EMPATE EN APTITUDES (Top 1 en conflicto)
+            let aptTie = false;
+            let possibleAptTies = [];
+            const maxAptScore = aptArr[0].val;
+
+            if (maxAptScore > 0 && aptArr[1].val === maxAptScore) {
+                aptTie = true;
+                possibleAptTies = aptArr.filter(a => a.val === maxAptScore);
+            }
+
+            // Mostrar u ocultar bloque de desempate
+            const cardTie = document.getElementById('card-tie-breaker');
+            const tieIntSec = document.getElementById('tie-int-section');
+            const tieAptSec = document.getElementById('tie-apt-section');
+
+            if(intTie || aptTie) {
+                cardTie.classList.remove('hidden');
+                
+                // Configurar opciones de intereses
+                if(intTie) {
+                    tieIntSec.classList.remove('hidden');
+                    const container = document.getElementById('tie-int-options');
+                    container.innerHTML = '';
+                    possibleIntTies.forEach(i => {
+                        const isChecked = selectedIntOverrides.includes(i.key);
+                        container.innerHTML += `
+                            <button onclick="toggleIntOverride('${i.key}')" class="p-2 border rounded-xl text-xs font-bold transition flex items-center justify-between ${isChecked ? 'bg-[#1F4E3D] text-white border-[#1F4E3D]' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+                                <span>${i.key} (${i.val}%)</span>
+                                ${isChecked ? '✓' : ''}
+                            </button>
+                        `;
+                    });
+                } else {
+                    tieIntSec.classList.add('hidden');
+                }
+
+                // Configurar opciones de aptitudes
+                if(aptTie) {
+                    tieAptSec.classList.remove('hidden');
+                    const container = document.getElementById('tie-apt-options');
+                    container.innerHTML = '';
+                    possibleAptTies.forEach(a => {
+                        const isSelected = selectedAptOverride === a.key;
+                        container.innerHTML += `
+                            <button onclick="setAptOverride('${a.key}')" class="p-2 border rounded-xl text-xs font-bold transition flex items-center justify-between ${isSelected ? 'bg-[#C8A145] text-white border-[#C8A145]' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">
+                                <span>${a.key} (${a.val}%)</span>
+                                ${isSelected ? '✓' : ''}
+                            </button>
+                        `;
+                    });
+                } else {
+                    tieAptSec.classList.add('hidden');
+                }
+            } else {
+                cardTie.classList.add('hidden');
+                selectedIntOverrides = [];
+                selectedAptOverride = null;
+            }
+
+            // Determinar ganadores definitivos para el reporte
+            let finalInt1 = null;
+            let finalInt2 = null;
+            let finalApt = null;
+
+            // Selección de Intereses
+            if(intTie && selectedIntOverrides.length === 2) {
+                finalInt1 = selectedIntOverrides[0];
+                finalInt2 = selectedIntOverrides[1];
+            } else {
+                finalInt1 = intArr[0].key;
+                finalInt2 = intArr[1].key;
+            }
+
+            // Selección de Aptitud
+            if(aptTie && selectedAptOverride) {
+                finalApt = selectedAptOverride;
+            } else {
+                finalApt = aptArr[0].key;
+            }
+
+            // Actualizar la Tabla Resumen para la Impresión
+            updatePrintSummaryTables(intArr, aptArr);
+
+            // RENDERIZAR REPORTES Y EJECUTAR CRUCE
+            renderReportCards(finalInt1, finalInt2, finalApt);
+        }
+
+        // Rellenar las tablas de resumen que se visualizan únicamente al imprimir
+        function updatePrintSummaryTables(sortedInts, sortedApts) {
+            const intBody = document.getElementById('print-int-table-body');
+            const aptBody = document.getElementById('print-apt-table-body');
+
+            intBody.innerHTML = '';
+            aptBody.innerHTML = '';
+
+            // Renderizar los 10 Intereses
+            sortedInts.forEach(item => {
+                const info = INTERESTS_METADATA[item.key];
+                intBody.innerHTML += `
+                    <tr class="border-b border-slate-100">
+                        <td class="py-1 font-medium text-slate-700">${info.name} (${item.key})</td>
+                        <td class="py-1 text-right font-bold text-slate-900">${item.val}%</td>
+                    </tr>
+                `;
+            });
+
+            // Renderizar las 10 Aptitudes
+            sortedApts.forEach(item => {
+                const info = APTITUDE_METADATA[item.key];
+                aptBody.innerHTML += `
+                    <tr class="border-b border-slate-100">
+                        <td class="py-1 font-medium text-slate-700">${info.name} (${item.key})</td>
+                        <td class="py-1 text-right font-bold text-slate-900">${item.val}%</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Manejadores para desempate manual
+        function toggleIntOverride(key) {
+            const index = selectedIntOverrides.indexOf(key);
+            if(index > -1) {
+                selectedIntOverrides.splice(index, 1);
+            } else {
+                if(selectedIntOverrides.length < 2) {
+                    selectedIntOverrides.push(key);
+                } else {
+                    selectedIntOverrides.shift();
+                    selectedIntOverrides.push(key);
+                }
+            }
+            calculateInterpretation();
+        }
+
+        function setAptOverride(key) {
+            selectedAptOverride = key;
+            calculateInterpretation();
+        }
+
+        // Generar UI final de Carreras
+        function renderReportCards(int1, int2, apt) {
+            const repInterests = document.getElementById('rep-list-interests');
+            const repAptitude = document.getElementById('rep-list-aptitude');
+
+            // Renderizar intereses predominantes
+            repInterests.innerHTML = `
+                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100 flex items-start gap-2.5">
+                    <span class="w-5 h-5 bg-[#1F4E3D] text-white rounded-full flex items-center justify-center text-[10px] font-black shrink-0">1</span>
+                    <div>
+                        <strong class="text-xs text-slate-800 uppercase block">${INTERESTS_METADATA[int1].name} (${int1})</strong>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${INTERESTS_METADATA[int1].desc}</p>
+                    </div>
+                </div>
+                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100 flex items-start gap-2.5">
+                    <span class="w-5 h-5 bg-[#1F4E3D] text-white rounded-full flex items-center justify-center text-[10px] font-black shrink-0">2</span>
+                    <div>
+                        <strong class="text-xs text-slate-800 uppercase block">${INTERESTS_METADATA[int2].name} (${int2})</strong>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${INTERESTS_METADATA[int2].desc}</p>
+                    </div>
+                </div>
+            `;
+
+            // Renderizar aptitud dominante
+            repAptitude.innerHTML = `
+                <div class="p-4 bg-amber-50 rounded-xl border border-amber-100 flex items-start gap-3 h-full">
+                    <span class="w-6 h-6 bg-[#C8A145] text-white rounded-lg flex items-center justify-center text-xs font-black shrink-0">★</span>
+                    <div>
+                        <strong class="text-xs text-slate-800 uppercase block">${APTITUDE_METADATA[apt].name} (${apt})</strong>
+                        <p class="text-[10px] text-slate-500 mt-1 leading-relaxed">${APTITUDE_METADATA[apt].desc}</p>
+                    </div>
+                </div>
+            `;
+
+            // CRUCE 1: Opciones de Intereses (Top 2 Combinados)
+            document.getElementById('rep-cruce-title').innerText = `${int1} – ${int2}`;
+            
+            // Buscar en ambos sentidos en el diccionario de combinaciones
+            const keyPair1 = `${INTERESTS_METADATA[int1].num}-${INTERESTS_METADATA[int2].num}`;
+            const keyPair2 = `${INTERESTS_METADATA[int2].num}-${INTERESTS_METADATA[int1].num}`;
+            
+            let matchedCareersInt = COMBINACIONES_INTERESES[keyPair1] || COMBINACIONES_INTERESES[keyPair2] || null;
+
+            const intContentContainer = document.getElementById('cruce-intereses-content');
+            if (matchedCareersInt) {
+                const arrCareers = matchedCareersInt.split(',').map(c => c.trim());
+                intContentContainer.innerHTML = `
+                    <div class="flex flex-wrap gap-2">
+                        ${arrCareers.map(career => `
+                            <span class="bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold shadow-2xs">
+                                ${career}
+                            </span>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                intContentContainer.innerHTML = `
+                    <div class="text-center py-4 text-xs text-slate-400 italic">
+                        No se encontró una correspondencia directa para esta combinación en el tabulador oficial de combinaciones.
+                    </div>
+                `;
+            }
+
+            // CRUCE 2: Opciones de Aptitudes (Top 1 Dominante)
+            document.getElementById('rep-apt-title').innerText = `${APTITUDE_METADATA[apt].name} (${apt})`;
+            const matchedCareersApt = OPCIONES_APTITUDES[apt] || null;
+
+            const aptContentContainer = document.getElementById('cruce-aptitudes-content');
+            if (matchedCareersApt) {
+                const arrCareersApt = matchedCareersApt.split(',').map(c => c.trim());
+                aptContentContainer.innerHTML = `
+                    <div class="flex flex-wrap gap-2">
+                        ${arrCareersApt.map(career => `
+                            <span class="bg-white border border-slate-200 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold shadow-2xs">
+                                ${career}
+                            </span>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                aptContentContainer.innerHTML = `
+                    <div class="text-center py-4 text-xs text-slate-400 italic">
+                        No se encontraron registros de carreras específicas asociadas a esta aptitud.
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
